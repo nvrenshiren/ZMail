@@ -11,6 +11,8 @@ ZMail is a Windows desktop mail client built with Rust, Tauri 2, React and the Z
 
 ## Windows x64 pre-releases
 
+ZMail is seeking SignPath Foundation code signing. The current betas are signed only with the project's Tauri key. See the [Code signing policy](docs/signing.md) and [privacy policy, setup and removal instructions](PRIVACY.md).
+
 Each upstream push to `main` builds a numbered beta. Download the ZIP, detached signature and checksums from [Releases](https://github.com/nvrenshiren/ZMail/releases). Follow the [Code signing policy](docs/signing.md) before extracting. The ZIP and both programs have version-bound Tauri signatures. **There is no Windows Authenticode publisher signature yet. Windows may report an unknown publisher.** These builds are for testing only.
 
 ## Build the Windows x64 preview

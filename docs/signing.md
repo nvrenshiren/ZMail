@@ -1,10 +1,28 @@
 # Code signing policy
 
-[Releases](https://github.com/nvrenshiren/ZMail/releases) · [发布工作流](../.github/workflows/release.yml) · [安全报告](../SECURITY.md)
+[Releases](https://github.com/nvrenshiren/ZMail/releases) · [Build workflow](../.github/workflows/release.yml) · [Privacy policy](../PRIVACY.md) · [Security reports](../SECURITY.md)
+
+## Project and responsibilities
+
+ZMail is an MIT-licensed Windows desktop email client. The portable archive contains the ZMail desktop application and its companion MCP server. The current public betas have version-bound Tauri project signatures and SHA-256 checksums. **They have no Windows Authenticode publisher signature. SignPath Foundation has not signed these builds.**
+
+ZMail is seeking admission to the SignPath Foundation program. The following credit will apply only to releases that have actually been signed through the program after approval.
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
+
+| Role | Responsible maintainer | Scope |
+| --- | --- | --- |
+| Author and committer | [nvrenshiren](https://github.com/nvrenshiren) | Maintains application source, build scripts and workflows. |
+| Reviewer | [nvrenshiren](https://github.com/nvrenshiren) | Reviews outside contributions, including dependencies and CI changes, before merging. |
+| SignPath signing approver | [nvrenshiren](https://github.com/nvrenshiren) | Will manually review each signing request against the commit, build and artifact list before approval. |
+
+Access to the source repository and SignPath requires multi-factor authentication. Only project-owned binaries from verifiable GitHub-hosted builds are in scope. For SignPath, both EXEs must carry the product name `ZMail` and the same build version. Third-party executables are excluded. If approved, Windows signatures and trusted timestamps must be verified before packaging and Tauri signing. The maintainer will investigate reported violations and cooperate with the Foundation.
+
+Read the [privacy policy and removal instructions](../PRIVACY.md) before connecting a mailbox or an agent.
 
 ## Windows x64 测试版
 
-从 `v0.2.4-beta.1` 起，ZMail 的 0.2.x 测试版在 GitHub Releases 标记为 **Pre-release**。本阶段正在为首次申请 SignPath Foundation 做准备，尚未获得签名服务。**文件没有 Windows Authenticode 发布者签名，Windows 可能显示未知发布者或安全提示。** 请保留系统安全防护。本阶段不发布正式版，不向客户端推送更新。
+从 `v0.2.4-beta.1` 起，ZMail 的 0.2.x 测试版在 GitHub Releases 标记为 **Pre-release**。目前尚未获得 SignPath Foundation 签名服务。**文件没有 Windows Authenticode 发布者签名，Windows 可能显示未知发布者或安全提示。** 请保留系统安全防护。本阶段不发布正式版，不向客户端推送更新。
 
 ZMail 使用独立的 Tauri 项目密钥签署桌面程序、MCP 程序和整个便携 ZIP。签名覆盖最终文件、文件名和版本号。SHA-256 清单用于比对文件内容，信任来源是预先固定的项目公钥。
 

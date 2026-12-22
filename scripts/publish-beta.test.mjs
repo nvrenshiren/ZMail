@@ -39,6 +39,9 @@ try {
           Object.assign(release, JSON.parse(options.body))
           assert.ok(release.draft && release.prerelease)
           assert.equal(release.make_latest, "false")
+          assert.ok(release.body.includes("[Code signing policy]"))
+          assert.ok(release.body.includes("/PRIVACY.md"))
+          assert.ok(release.body.includes("no Windows Authenticode") || release.body.includes("没有 Windows Authenticode"))
         } else if (options.method === "POST" && path.endsWith("/assets")) {
           const name = u.searchParams.get("name")
           release.assets.push({

@@ -84,6 +84,8 @@ async function checkAssets(release, draft) {
 const refs = await request("/git/matching-refs/tags/" + tag)
 assert.ok(!refs.some(ref => ref.ref === "refs/tags/" + tag), "Refusing to replace an existing tag")
 const notes = [
+  "ZMail is a Windows desktop email client for multiple accounts with a unified inbox, attachment search and an optional local MCP server. ZMail is seeking SignPath Foundation code signing. This beta uses only the project's Tauri signatures.",
+  "[Code signing policy](https://github.com/" + repo + "/blob/" + sha + "/docs/signing.md) · [Privacy policy and removal](https://github.com/" + repo + "/blob/" + sha + "/PRIVACY.md)",
   "**仅供 Windows x64 测试。此版本没有 Windows Authenticode 发布者签名，Windows 可能显示未知发布者或安全提示。**",
   "桌面端、MCP 服务与便携 ZIP 均已使用 ZMail 的 Tauri 项目密钥签名并独立验签。本版不进入正式更新渠道。",
   "下载 " + stem + ".zip、同名 .zip.sig 和 .sha256。核验后解压到新目录，保留两个程序的文件名，运行 zmail-" + tag + ".exe。升级前请退出托盘程序，备份数据，并更新 MCP 客户端路径。",

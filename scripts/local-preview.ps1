@@ -38,8 +38,7 @@ $checks = foreach ($bin in $bins) {
         if ($pe.ReadUInt32() -ne 0x4550 -or $pe.ReadUInt16() -ne 0x8664) { throw "Expected x64 PE" }
     } finally { $stream.Dispose() }
     $info = (Get-Item -LiteralPath $original).VersionInfo
-    $product = if ($name -eq "zmail") { "ZMail" } else { "ZMail MCP" }
-    if ($info.ProductName -cne $product -or $info.ProductVersion -cne $version -or $info.FileVersion -cne $version) {
+    if ($info.ProductName -cne "ZMail" -or $info.ProductVersion -cne $version -or $info.FileVersion -cne $version) {
         throw "Unexpected PE name or version for $name"
     }
     $digest = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash

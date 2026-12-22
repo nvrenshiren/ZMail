@@ -30,7 +30,8 @@ try {
         $path = Join-Path $folder.FullName $name
         Confirm-ZMailSignature $path
         $info = (Get-Item -LiteralPath $path).VersionInfo
-        $product = if ($name -eq $files[0]) { 'ZMail' } else { 'ZMail MCP' }
+        # The first published beta predates the shared SignPath product name.
+        $product = if ($Version -ceq '0.2.4-beta.1' -and $name -eq $files[1]) { 'ZMail MCP' } else { 'ZMail' }
         if ($info.ProductName -cne $product -or $info.ProductVersion -cne $Version -or
             $info.FileVersion -cne $Version -or (Get-AuthenticodeSignature -LiteralPath $path).Status -ne 'NotSigned') {
             throw "Unexpected beta metadata or publisher signature on $name"

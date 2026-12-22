@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/nvrenshiren/ZMail/actions/workflows/release.yml"><img src="https://github.com/nvrenshiren/ZMail/actions/workflows/release.yml/badge.svg?branch=main" alt="Windows x64 构建状态"></a>
   <a href="README.en.md">English</a> ·
+  <a href="PRIVACY.md">隐私与卸载</a> ·
   <a href="docs/guide.md">使用指南</a> ·
   <a href="CONTRIBUTING.md">编译与测试</a> ·
   <a href="docs/verification.md">验证记录</a>
@@ -34,6 +35,8 @@
 | 让 Agent 协助处理邮件 | 本机 MCP 服务提供 8 个工具，可跨邮箱检索、读取原文和附件、处理提问及提交待审批拟稿 |
 
 ## 自己编译
+
+当前公开测试版使用 ZMail 的 Tauri 分离签名。项目正在申请 SignPath Foundation 免费代码签名，获批并实际启用后，会在对应发行页注明签名来源。参见 [Code signing policy](docs/signing.md)。
 
 在 Windows x64 上准备 Git、PowerShell 7、[Tauri 所需的 MSVC、Windows SDK 和 WebView2](https://v2.tauri.app/start/prerequisites/)、Rust MSVC 工具链、Node.js 24 或 26，以及 `pnpm@11.25.0`。CI 使用 Rust 1.100.0，工作区声明的最低版本为 1.98。
 
