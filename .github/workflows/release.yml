@@ -1,0 +1,106 @@
+name: Signed Windows beta
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    if: github.repository_id == '1507590309' && github.ref == 'refs/heads/main' && !github.event.deleted
+    name: Build and verify signed beta
+    environment: zmail-beta
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.0-x86_64-pc-windows-msvc
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digests: ${{ steps.verify.outputs.digests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check signing policy and stamp the run number
+        id: prepare
+        env:
+          ZMAIL_SIGNPATH_STATE: ${{ vars.ZMAIL_SIGNPATH_STATE }}
+          ZMAIL_PUBLIC_KEY_SHA256: ${{ vars.ZMAIL_PUBLIC_KEY_SHA256 }}
+        run: .\scripts\prepare-beta.ps1 -Number $env:GITHUB_RUN_NUMBER
+      - uses: ./.github/actions/setup-windows
+      - name: Test and compile both programs
+        env:
+          ZMAIL_HOME: ${{ runner.temp }}\zmail-ci
+        run: |
+          .\scripts\local-preview.ps1
+          .\scripts\notices.ps1 -OutputPath "$env:RUNNER_TEMP\notices.txt"
+      - name: Sign both executables and the portable archive
+        env:
+          ZMAIL_SIGNPATH_STATE: ${{ vars.ZMAIL_SIGNPATH_STATE }}
+          ZMAIL_PUBLIC_KEY_SHA256: ${{ vars.ZMAIL_PUBLIC_KEY_SHA256 }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: .\scripts\package-beta.ps1 -Directory target/release -Version $env:VERSION -Notices "$env:RUNNER_TEMP\notices.txt"
+      - name: Verify signatures, extracted files and SHA-256
+        id: verify
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          .\scripts\verify-beta.ps1 -Directory target/release -Version $env:VERSION
+          $dir = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\verified"
+          $hashes = @{}
+          foreach ($suffix in '.zip','.zip.sig','.sha256') {
+            $name = "ZMail-v$env:VERSION-windows-x64$suffix"
+            $file = Copy-Item -LiteralPath "target/release/$name" -Destination $dir.FullName -PassThru
+            $hashes[$name] = (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
+          }
+          "digests=$($hashes | ConvertTo-Json -Compress)" >> $env:GITHUB_OUTPUT
+      - name: Transfer only verified release files
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-beta-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    name: Verify draft and publish GitHub pre-release
+    needs: sign
+    if: github.repository_id == '1507590309' && github.ref == 'refs/heads/main' && needs.sign.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/publish-beta.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/incoming
+      - name: Check staged assets, publish and verify anonymous downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_DIR: ${{ runner.temp }}/incoming
+          RELEASE_VERSION: ${{ needs.sign.outputs.version }}
+          RELEASE_DIGESTS: ${{ needs.sign.outputs.digests }}
+        run: node scripts/publish-beta.mjs

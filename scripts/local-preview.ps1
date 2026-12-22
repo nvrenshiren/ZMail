@@ -8,6 +8,7 @@ function Invoke-CheckedBuild([string]$Program, [string[]]$Arguments) {
 Invoke-CheckedBuild pnpm @("install","--frozen-lockfile")
 Invoke-CheckedBuild pnpm @("lint")
 Invoke-CheckedBuild pnpm @("test")
+Invoke-CheckedBuild node @("--test","scripts/publish-beta.test.mjs")
 Invoke-CheckedBuild pnpm @("build:prod")
 Invoke-CheckedBuild cargo @("fmt","--all","--","--check")
 Invoke-CheckedBuild cargo @("clippy","--locked","--workspace","--all-targets","--","-D","warnings")
@@ -21,7 +22,7 @@ if (!$version -or ($metadata.packages | Where-Object version -ne $version) -or
     (Get-Content -LiteralPath src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version -ne $version -or
     (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version -ne $version) { throw "Inconsistent versions" }
 $release = Join-Path $metadata.target_directory "release"
-$build = cargo build --workspace --locked --features custom-protocol --release --message-format json-render-diagnostics
+$build = cargo build --workspace --exclude zmail-verify --locked --features custom-protocol --release --message-format json-render-diagnostics
 if ($LASTEXITCODE -ne 0) { throw "Release build failed" }
 $bins = $build | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.reason -eq "compiler-artifact" -and $_.executable -and $_.target.name -in @("zmail","zmail-mcp") }
 if (@($bins).Count -ne 2) { throw "Missing application or MCP server" }
@@ -36,6 +37,11 @@ $checks = foreach ($bin in $bins) {
         $stream.Position = $pe.ReadInt32()
         if ($pe.ReadUInt32() -ne 0x4550 -or $pe.ReadUInt16() -ne 0x8664) { throw "Expected x64 PE" }
     } finally { $stream.Dispose() }
+    $info = (Get-Item -LiteralPath $original).VersionInfo
+    $product = if ($name -eq "zmail") { "ZMail" } else { "ZMail MCP" }
+    if ($info.ProductName -cne $product -or $info.ProductVersion -cne $version -or $info.FileVersion -cne $version) {
+        throw "Unexpected PE name or version for $name"
+    }
     $digest = (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash
     $copy = Join-Path $release "$name-v$version.exe"
     if (Test-Path -LiteralPath $copy) {

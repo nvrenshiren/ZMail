@@ -1,6 +1,6 @@
 # ZMail
 
-[简体中文](README.md) · [Windows x64 build](https://github.com/nvrenshiren/ZMail/actions/workflows/windows.yml) · [Security](SECURITY.md)
+[简体中文](README.md) · [Windows x64 build](https://github.com/nvrenshiren/ZMail/actions/workflows/release.yml) · [Security](SECURITY.md)
 
 ZMail is a Windows desktop mail client built with Rust, Tauri 2, React and the Zhuke design system. Search multiple accounts in one inbox, sync mail over IMAP, send via SMTP and give trusted agents access through a local MCP server. The user interface is in Simplified Chinese.
 
@@ -8,6 +8,10 @@ ZMail is a Windows desktop mail client built with Rust, Tauri 2, React and the Z
   <source media="(prefers-color-scheme: dark)" srcset="docs/inbox-dark.png">
   <img src="docs/inbox-light.png" alt="Unified inbox with a message preview and attachments, using simulated mail">
 </picture>
+
+## Windows x64 pre-releases
+
+Each upstream push to `main` builds a numbered beta. Download the ZIP, detached signature and checksums from [Releases](https://github.com/nvrenshiren/ZMail/releases). Follow the [Code signing policy](docs/signing.md) before extracting. The ZIP and both programs have version-bound Tauri signatures. **There is no Windows Authenticode publisher signature yet. Windows may report an unknown publisher.** These builds are for testing only.
 
 ## Build the Windows x64 preview
 
@@ -20,9 +24,9 @@ rustup component add rustfmt clippy
 .\scripts\local-preview.ps1
 ```
 
-The script installs locked dependencies, checks the frontend and Rust workspace, builds both executables and tests the MCP binary with a temporary database. Keep `zmail-v0.2.3.exe` and `zmail-mcp-v0.2.3.exe` together in the reported release directory. Start the first one. Choose **先体验示例邮箱** to explore a simulated mailbox offline.
+The script installs locked dependencies, checks the frontend and Rust workspace, builds both executables and tests the MCP binary with a temporary database. Keep `zmail-v0.2.4-beta.1.exe` and `zmail-mcp-v0.2.4-beta.1.exe` together in the reported release directory. Start the first one. Choose **先体验示例邮箱** to explore a simulated mailbox offline.
 
-The [workflow](.github/workflows/windows.yml) runs on pushes and pull requests to `main` and via **Run workflow**. Public runs report SHA-256 checksums. A manual run in a private repository copy also keeps the two executables and checksum file for three days. These self-builds are unsigned. No release or automatic update is published.
+The [workflow](.github/workflows/windows.yml) runs on pull requests to `main` and via **Run workflow**. Public runs report SHA-256 checksums. A manual run in a private repository copy also keeps the two executables and checksum file for three days. These self-builds are unsigned. No release or automatic update is published.
 
 ## Connect your accounts
 
@@ -42,4 +46,4 @@ Windows stores mail under `%LOCALAPPDATA%\com.whzhuke.zmail` by default. The sys
 
 Run `pnpm install --frozen-lockfile`, `cargo build --locked -p zmail-mcp` and `pnpm desktop` for development. The [contributor guide](CONTRIBUTING.md) covers isolated test data and individual checks. The Rust workspace contains the shared mail engine in [mail](mail), the desktop host in [src-tauri](src-tauri) and the stdio server in [mcp](mcp). The frontend lives in [src](src).
 
-No project-wide license has been selected. See the [shadcn/ui license](src/shadcn/LICENSE.md) and [component provenance](src/shadcn/sources.json) for third-party files.
+ZMail is distributed under the [MIT license](LICENSE). See the [shadcn/ui license](src/shadcn/LICENSE.md) and [component provenance](src/shadcn/sources.json) for third-party files.

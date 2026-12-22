@@ -27,7 +27,7 @@ pnpm desktop
 
 ## 自编译和测试
 
-运行 `.\scripts\local-preview.ps1` 执行与 CI 相同的完整流程。脚本检查前端、三个 Rust 包和 Tauri 版本是否一致，按 Cargo 元数据定位输出目录，验证 PE 架构、签名状态和版本化文件哈希，最后用临时数据库启动两个 MCP 客户端测试成品。编译不会启动桌面程序，也不会登录真实邮箱。
+运行 `.\scripts\local-preview.ps1` 执行与 CI 相同的完整流程。脚本检查前端、四个 Rust 包和 Tauri 版本是否一致，按 Cargo 元数据定位输出目录，验证 PE 架构、签名状态和版本化文件哈希，最后用临时数据库启动两个 MCP 客户端测试成品。编译不会启动桌面程序，也不会登录真实邮箱。
 
 需要定位问题时可以分步运行。
 
@@ -35,27 +35,30 @@ pnpm desktop
 pnpm install --frozen-lockfile
 pnpm lint
 pnpm test
+node --test scripts/publish-beta.test.mjs
 pnpm build:prod
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo clippy --locked -p zmail-core --tests --features live-self-check -- -D warnings
 cargo test --locked --workspace
 cargo check --locked --workspace
-cargo build --workspace --locked --features custom-protocol --release
+cargo build --workspace --exclude zmail-verify --locked --features custom-protocol --release
 ```
 
-- `pnpm build:prod` 包含 TypeScript 类型检查。Rust workspace 覆盖 `zmail-core`、`zmail`、`zmail-mcp`，均使用仓库锁文件。
+- `pnpm build:prod` 包含 TypeScript 类型检查。Rust workspace 覆盖 `zmail-core`、`zmail`、`zmail-mcp` 和 `zmail-verify`，均使用仓库锁文件。
 - 上述分步命令到 Cargo 原始构建为止。版本化副本由完整脚本创建，脚本随后执行 `cargo test --locked -p zmail-mcp --test stdio versioned_windows_preview -- --exact --ignored`。
 - 公网 TLS 检测和真实邮箱测试在默认测试与 CI 中均不运行。CI 只对实邮测试代码做静态检查。手动实邮测试需要独立授权，详见[验收记录](docs/verification.md)。
 - 已有同版本副本且哈希不同时，脚本会停止。请保留原文件与清单。日常开发可运行调试构建，准备新版本时统一更新工作区、锁文件、前端与 Tauri 版本。
 
 ## GitHub Actions
 
-[Windows x64](.github/workflows/windows.yml) 在推送到 `main`、以 `main` 为目标的 PR 和手动运行时触发。手动运行时，在 **Actions → Windows x64 → Run workflow** 选择需要验证的分支。作业使用 Windows 托管运行器，只需源码读取权限，不需要邮箱、OAuth、MCP 或签名凭据。
+上游 `main` 的每次推送都会触发[签名测试版](.github/workflows/release.yml)，将运行编号写入前端、Tauri、Cargo 和锁文件，再执行构建、打包、独立验签和 GitHub Pre-release 分发。范围与签名要求见[签名政策](docs/signing.md)。分支 PR 与手动自编译使用下方的独立流程。
+
+[Windows x64](.github/workflows/windows.yml) 在以 `main` 为目标的 PR 和手动运行时触发。手动运行时，在 **Actions → Windows x64 → Run workflow** 选择需要验证的分支。作业使用 Windows 托管运行器，只需源码读取权限，不需要邮箱、OAuth、MCP 或签名凭据。
 
 | 运行场景 | 成功后的结果 |
 | --- | --- |
-| 公开仓库的所有运行、私有副本的推送和 PR | Summary 记录提交、版本及两个程序的 SHA-256，不上传二进制文件 |
+| 公开仓库的自编译、私有副本的 PR | Summary 记录提交、版本及两个程序的 SHA-256，不上传二进制文件 |
 | 自己的私有仓库副本手动运行 | 除摘要外，Artifacts 保留 3 天，包含两个版本化 EXE 和一份校验清单 |
 
 若需要下载自编译包，可在自己的私有仓库中导入源码，启用 Actions 后手动运行。下载并解压后，在该目录运行以下命令并与**同一次构建**的摘要及清单核对。两个文件放在一起，启动主程序即可。自编译程序没有发布者签名，此工作流不会创建 Release 或推送更新。

@@ -7,3 +7,5 @@ src/shadcn/tokens.css -text
 src/shadcn/upstream.css -text
 *.png binary
 *.ico binary
+docs/zmail.pub -text
+tools/verify/test-signature.txt -text

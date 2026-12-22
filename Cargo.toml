@@ -1,9 +1,10 @@
 [workspace]
-members = ["mail", "mcp", "src-tauri"]
+members = ["mail", "mcp", "src-tauri", "tools/verify"]
 resolver = "3"
 
 [workspace.package]
-version = "0.2.3"
+version = "0.2.4-beta.1"
+license = "MIT"
 edition = "2024"
 rust-version = "1.98"
 

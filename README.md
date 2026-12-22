@@ -7,7 +7,7 @@
 <p align="center">在一个收件箱里管理多个邮箱，让你信任的 Agent 帮你查邮件、找附件、起草回复。</p>
 
 <p align="center">
-  <a href="https://github.com/nvrenshiren/ZMail/actions/workflows/windows.yml"><img src="https://github.com/nvrenshiren/ZMail/actions/workflows/windows.yml/badge.svg?branch=main" alt="Windows x64 构建状态"></a>
+  <a href="https://github.com/nvrenshiren/ZMail/actions/workflows/release.yml"><img src="https://github.com/nvrenshiren/ZMail/actions/workflows/release.yml/badge.svg?branch=main" alt="Windows x64 构建状态"></a>
   <a href="README.en.md">English</a> ·
   <a href="docs/guide.md">使用指南</a> ·
   <a href="CONTRIBUTING.md">编译与测试</a> ·
@@ -19,7 +19,9 @@
   <img src="docs/inbox-light.png" alt="ZMail 统一收件箱，左侧为账户和文件夹，中间为邮件列表，右侧显示正文与附件。截图使用模拟数据。">
 </picture>
 
-**Windows x64 · v0.2.3 预览版**　[浅色界面](docs/inbox-light.png) · [深色界面](docs/inbox-dark.png)　截图采用模拟数据。当前提供源码和自编译流程，尚未发布签名安装包。
+**Windows x64 测试版**　[下载便携包](https://github.com/nvrenshiren/ZMail/releases) · [Code signing policy](docs/signing.md) · [浅色](docs/inbox-light.png) · [深色](docs/inbox-dark.png)　截图采用模拟数据。
+
+每次推送到上游 `main` 都会编译一个新版本，通过验签后发布到 GitHub Pre-release。请下载同一版本的 ZIP、`.zip.sig` 和 `.sha256`，按[验签说明](docs/signing.md)核对后解压，运行 `zmail-v版本号.exe`。两个程序和 ZIP 均有 Tauri 项目签名。**当前没有 Windows Authenticode 发布者签名，系统可能提示未知发布者。**
 
 ## 功能一览
 
@@ -42,9 +44,9 @@ rustup component add rustfmt clippy
 .\scripts\local-preview.ps1
 ```
 
-脚本安装锁定依赖，运行检查、测试和 Release 编译，再验证两个 x64 程序和 SHA-256 清单。打开输出目录中的 `zmail-v0.2.3.exe`，将 `zmail-mcp-v0.2.3.exe` 留在同一目录。默认输出位置是 `target\release`，自定义 Cargo 输出目录时以脚本打印的路径为准。
+脚本安装锁定依赖，运行检查、测试和 Release 编译，再验证两个 x64 程序和 SHA-256 清单。打开输出目录中的 `zmail-v0.2.4-beta.1.exe`，将 `zmail-mcp-v0.2.4-beta.1.exe` 留在同一目录。默认输出位置是 `target\release`，自定义 Cargo 输出目录时以脚本打印的路径为准。
 
-[Windows x64 工作流](https://github.com/nvrenshiren/ZMail/actions/workflows/windows.yml) 支持推送、PR 和手动运行。公开仓库显示校验结果，私有仓库副本可手动生成限时下载包。详见[构建说明](CONTRIBUTING.md#github-actions)。
+[PR 和手动自编译](https://github.com/nvrenshiren/ZMail/actions/workflows/windows.yml) 不会触发发布。私有仓库副本可手动生成限时下载包。详见[构建说明](CONTRIBUTING.md#github-actions)。
 
 ## 第一次使用
 
@@ -76,4 +78,4 @@ rustup component add rustfmt clippy
 | [src](src) | React、TypeScript、逐科设计系统的 shadcn/ui 组件和邮箱预设 |
 | [tests](tests) | 前端行为、组件来源、邮件渲染和接入配置测试 |
 
-项目尚未指定整体许可证。第三方组件保留各自的许可声明，见 [shadcn/ui 许可](src/shadcn/LICENSE.md) 与[文件来源](src/shadcn/sources.json)。
+ZMail 采用 [MIT 许可证](LICENSE)。第三方组件保留各自的许可声明，见 [shadcn/ui 许可](src/shadcn/LICENSE.md) 与[文件来源](src/shadcn/sources.json)。
