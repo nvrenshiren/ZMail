@@ -1,0 +1,97 @@
+name: Windows x64
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build ZMail + MCP
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RUSTUP_TOOLCHAIN: 1.100.0-x86_64-pc-windows-msvc
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Install Rust with rustfmt and Clippy
+        run: |
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt --component clippy --no-self-update
+          if ($LASTEXITCODE) { throw 'Rust installation failed' }
+          rustc --version --verbose
+          node --version
+          pnpm --version
+
+      - name: Cache Cargo downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+
+      - name: Check, test, compile and verify both executables
+        env:
+          ZMAIL_HOME: ${{ runner.temp }}\zmail-ci
+        run: .\scripts\local-preview.ps1
+
+      - name: Record verified files
+        id: build
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $meta = cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json
+          if ($LASTEXITCODE) { throw 'Cargo metadata failed' }
+          $version = ($meta.packages | Where-Object name -eq 'zmail').version
+          $dir = Join-Path $meta.target_directory 'release'
+          $manifest = Join-Path $dir "zmail-v$version.sha256"
+          $checks = foreach ($name in 'zmail', 'zmail-mcp') {
+            $file = "$name-v$version.exe"
+            $digest = (Get-FileHash -LiteralPath (Join-Path $dir $file) -Algorithm SHA256).Hash
+            "$digest  $file"
+          }
+          if (Compare-Object (Get-Content -LiteralPath $manifest) $checks) { throw 'SHA-256 check failed' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "dir=$dir" >> $env:GITHUB_OUTPUT
+          "### ZMail v$version · Windows x64" >> $env:GITHUB_STEP_SUMMARY
+          "Commit $env:GITHUB_SHA · self-build only · no release or signing" >> $env:GITHUB_STEP_SUMMARY
+          "" >> $env:GITHUB_STEP_SUMMARY
+          $checks | ForEach-Object { "    $_" } >> $env:GITHUB_STEP_SUMMARY
+
+      # Keep unsigned binaries off the public repository, including its pull requests.
+      - name: Save a manual self-build in a private repository
+        if: github.event_name == 'workflow_dispatch' && github.event.repository.private == true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZMail-v${{ steps.build.outputs.version }}-windows-x64-${{ github.run_attempt }}
+          path: |
+            ${{ steps.build.outputs.dir }}/zmail-v${{ steps.build.outputs.version }}.exe
+            ${{ steps.build.outputs.dir }}/zmail-mcp-v${{ steps.build.outputs.version }}.exe
+            ${{ steps.build.outputs.dir }}/zmail-v${{ steps.build.outputs.version }}.sha256
+          if-no-files-found: error
+          retention-days: 3

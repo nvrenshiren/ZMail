@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Verify the original design-system files byte-for-byte on every platform.
+src/shadcn/components/ui/** -text
+src/shadcn/LICENSE.md -text
+src/shadcn/tokens.css -text
+src/shadcn/upstream.css -text
+*.png binary
+*.ico binary

@@ -1,0 +1,117 @@
+{
+  "upstream": "whzhuke/design",
+  "version": "2.0.0",
+  "commit": "4a4f71eece0325afa611c0a19b7686d42aee282f",
+  "encoding": "UTF-8",
+  "hash": "SHA-256 (original file bytes)",
+  "local": [
+    "scope.tsx"
+  ],
+  "copies": [
+    {
+      "source": "preview/shadcn/components/ui/alert.tsx",
+      "copy": "components/ui/alert.tsx",
+      "sha256": "AF388690869E92CF9ACB9D368FFB6B5BED4EBF879765211990BEB25D4FBEA57B"
+    },
+    {
+      "source": "preview/shadcn/components/ui/avatar.tsx",
+      "copy": "components/ui/avatar.tsx",
+      "sha256": "1F568AF4270D5C364F714A7B80013C69EB4480CACC1369B07C9628AAB221AC76"
+    },
+    {
+      "source": "preview/shadcn/components/ui/badge.tsx",
+      "copy": "components/ui/badge.tsx",
+      "sha256": "EBF7BC141B5F12D8270C0A814B95A78F1D07C5DA169E374F01E4D5335687E8FD"
+    },
+    {
+      "source": "preview/shadcn/components/ui/button.tsx",
+      "copy": "components/ui/button.tsx",
+      "sha256": "4F2E38D08F80C100ED2E56B60BCAF963DC2E485B931682BC7564092B76842583"
+    },
+    {
+      "source": "preview/shadcn/components/ui/checkbox.tsx",
+      "copy": "components/ui/checkbox.tsx",
+      "sha256": "D1D6CAE636C9A048F81E0DB3075FBB52933D0C3484C95F663BFC7500FECE6190"
+    },
+    {
+      "source": "preview/shadcn/components/ui/dialog.tsx",
+      "copy": "components/ui/dialog.tsx",
+      "sha256": "D934D991166B8E4430110BA88ED5BB342C7F05F672B9F594E3BBD634B585A8D6"
+    },
+    {
+      "source": "preview/shadcn/components/ui/dropdown-menu.tsx",
+      "copy": "components/ui/dropdown-menu.tsx",
+      "sha256": "9FF78533B39222033A2B59F7401C00C434C00112F9C6AC56A338E2BB76E532E3"
+    },
+    {
+      "source": "preview/shadcn/components/ui/input.tsx",
+      "copy": "components/ui/input.tsx",
+      "sha256": "9B3CA69EC59827C3D2214D2B5FAA9F188BA493B196D6261FC83D210E30B784A2"
+    },
+    {
+      "source": "preview/shadcn/components/ui/label.tsx",
+      "copy": "components/ui/label.tsx",
+      "sha256": "4B52F48A55780EEC4B779A2129EFEFB32EEA42B3C5A0FF78DA459F87D5C5EB03"
+    },
+    {
+      "source": "preview/shadcn/components/ui/progress.tsx",
+      "copy": "components/ui/progress.tsx",
+      "sha256": "4FFF607B4D91E97CAEDFD64F26D823B0C5B68A3EFB531BFCD6F50BA1F3F92B16"
+    },
+    {
+      "source": "preview/shadcn/components/ui/select.tsx",
+      "copy": "components/ui/select.tsx",
+      "sha256": "01B0EDDFB37EAC74E603DC31A81FC06F5E416F14FDBBC7AB26C23DB24158662D"
+    },
+    {
+      "source": "preview/shadcn/components/ui/separator.tsx",
+      "copy": "components/ui/separator.tsx",
+      "sha256": "343827390F21EEFBFB5C41B1AFF4896955BE8F4EA2C3C37BA4FD271A31495FBD"
+    },
+    {
+      "source": "preview/shadcn/components/ui/sonner.tsx",
+      "copy": "components/ui/sonner.tsx",
+      "sha256": "31CB8CEE19A6C3105AD490491D7CB26F1A5F1B1CB6722714550D781B7C7FC477"
+    },
+    {
+      "source": "preview/shadcn/components/ui/switch.tsx",
+      "copy": "components/ui/switch.tsx",
+      "sha256": "C2F1DBEC6913D0F1359D35402CDFE4529CD555A4E838372E81874A1749B1AF91"
+    },
+    {
+      "source": "preview/shadcn/components/ui/table.tsx",
+      "copy": "components/ui/table.tsx",
+      "sha256": "7A74C4A48D8097707232C3CE98A2AA297ED57E13DA44FB83FF775C61D06D8D2A"
+    },
+    {
+      "source": "preview/shadcn/components/ui/tabs.tsx",
+      "copy": "components/ui/tabs.tsx",
+      "sha256": "646F3302E3E6BDAF3C43FCF2FE3CBB501FDF4228D0172AF13388FA960467A5A9"
+    },
+    {
+      "source": "preview/shadcn/components/ui/textarea.tsx",
+      "copy": "components/ui/textarea.tsx",
+      "sha256": "4132591EE58C86780C9963A3AF8E44C8D9153CEDADABD846C425D42AA7F42700"
+    },
+    {
+      "source": "preview/shadcn/components/ui/tooltip.tsx",
+      "copy": "components/ui/tooltip.tsx",
+      "sha256": "3AC1BD70445546DC3906E4CDD413137D45DB9C76C7F5640179A54A1EF251AF68"
+    },
+    {
+      "source": "preview/shadcn/LICENSE.md",
+      "copy": "LICENSE.md",
+      "sha256": "1564074E13439397221FFD522E2E504D56561994A23D371AA5E3AD43E4F5423F"
+    },
+    {
+      "source": "preview/shadcn/tokens.css",
+      "copy": "tokens.css",
+      "sha256": "95007338049CF7088B5A51FB4DFB1485A45189B4B952BAAA33CE6B0527C3DC5A"
+    },
+    {
+      "source": "preview/shadcn.css",
+      "copy": "upstream.css",
+      "sha256": "283A93A187B63689550B0767E194DD7F79C65FFA17C6202D00D1AE582173825B"
+    }
+  ]
+}

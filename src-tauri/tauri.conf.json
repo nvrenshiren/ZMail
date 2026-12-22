@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ZMail",
+  "version": "0.2.3",
+  "identifier": "com.whzhuke.zmail",
+  "build": {
+    "beforeDevCommand": "pnpm start:local",
+    "beforeBuildCommand": "pnpm build:prod",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "title": "ZMail", "width": 1400, "height": 900, "minWidth": 720, "minHeight": 540, "decorations": false, "center": true, "dragDropEnabled": false }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"] }
+}

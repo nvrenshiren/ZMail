@@ -1,0 +1,1 @@
+{"compilerOptions":{"paths":{"@/*":["./src/shadcn/*"]},"target":"ES2023","lib":["ES2023","DOM","DOM.Iterable"],"module":"ESNext","moduleResolution":"Bundler","jsx":"react-jsx","strict":true,"noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,"skipLibCheck":true,"types":["vite/client"],"resolveJsonModule":true},"include":["src"]}

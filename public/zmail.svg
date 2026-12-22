@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128" fill="none">
+  <title>ZMail</title>
+  <defs>
+    <linearGradient id="tile" x1="23" y1="5" x2="100" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#06AD87"/>
+      <stop offset=".5" stop-color="#00866C"/>
+      <stop offset="1" stop-color="#005043"/>
+    </linearGradient>
+    <linearGradient id="left" x1="15" y1="38" x2="48" y2="81" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8AFBE2"/>
+      <stop offset="1" stop-color="#13C4C5"/>
+    </linearGradient>
+    <linearGradient id="right" x1="71" y1="89" x2="114" y2="47" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#75DA93"/>
+      <stop offset="1" stop-color="#D9F350"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="122" height="122" rx="30" fill="url(#tile)"/>
+  <rect x="4" y="4" width="120" height="120" rx="29" stroke="white" stroke-opacity=".14" stroke-width="2"/>
+  <path d="M17 45 45 64 17 83Z" fill="url(#left)"/>
+  <path d="M111 45 83 64 111 83Z" fill="url(#right)"/>
+  <path d="M18 38Q20 29 31 29H97Q106 29 110 37L51 79 58 84H100L110 90Q108 99 97 99H31Q22 99 18 91L77 49 70 44H28Z" fill="#FFF"/>
+</svg>
