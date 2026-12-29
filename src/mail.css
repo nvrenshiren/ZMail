@@ -412,10 +412,120 @@ article {
 .formatted ol {
   list-style: decimal;
 }
-.formatted td,
-.formatted th {
+.editor :is(td, th) {
   border: 1px solid var(--border);
   padding: 4px 8px;
+}
+/* A newsletter can wrap an entire article in a single link. */
+.letterBody .formatted a:has(table) {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.formatted .mailImageAlt {
+  color: var(--sub);
+  font-size: 0.875em;
+}
+.mailUrl {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  font-size: 0.875em;
+  font-weight: 400;
+  color: var(--sub);
+  line-height: 1.6;
+}
+a:not(:has(table)) + .mailUrl {
+  margin-inline-start: 0.4em;
+}
+.mailUrl summary {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+.mailUrl summary:is(:hover, :focus-visible),
+.mailUrl[open] summary {
+  color: var(--primary);
+}
+.mailUrl summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.mailUrl[open] {
+  display: block;
+  margin: 0.35em 0;
+}
+.mailUrl span {
+  display: block;
+  max-height: 7.4em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5em 0.75em;
+  background: var(--muted);
+  border-radius: 6px;
+  text-align: start;
+  user-select: all;
+}
+/* Let layout cells wrap as units instead of compressing each word to fit a column. */
+.formatted table[role="presentation"] {
+  display: block;
+  max-width: 50em;
+  > :is(thead, tbody, tfoot) {
+    display: block;
+    > tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25em 0.85em;
+      > :is(td, th) {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        &:empty {
+          display: none;
+        }
+      }
+      > :only-child {
+        flex: 1;
+      }
+      > [align="right"]:last-child {
+        margin-inline-start: auto;
+      }
+    }
+    > tr + tr {
+      margin-top: 0.35em;
+    }
+    > tr + tr:has(> :only-child > a > table) {
+      margin-top: 1em;
+      padding-top: 1em;
+      border-top: 1px solid var(--line);
+    }
+  }
+}
+.mailTable {
+  max-width: 100%;
+  margin-block: 0.65em;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.mailTable > table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  > :is(thead, tbody, tfoot) > tr > :is(td, th) {
+    min-width: 5em;
+    padding: 0.5em 0.85em;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  > :is(thead, tbody, tfoot) > tr > th,
+  > thead > tr > td {
+    background: var(--muted);
+    font-weight: 600;
+    &:not([align]) {
+      text-align: start;
+    }
+  }
 }
 .editor {
   outline: none;
