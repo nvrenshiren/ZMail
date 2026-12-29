@@ -151,8 +151,7 @@ export type Settings = {
   audit: Log[]
   storage: number[]
   oauth: string[]
-  executable: string
-  home: string | null
+  mcpUrl: string | null
   changes: { id: string; account: string; subject: string; issue: string }[]
   conversations: {
     id: string

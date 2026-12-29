@@ -61,7 +61,9 @@ rustup component add rustfmt clippy
 
 ## 接入 Codex 等 MCP 客户端
 
-在「Agent → Agent 连接 → 连接 Agent」创建独立连接，优先选择只读。复制对应的 Codex、Claude Desktop 或通用 JSON 配置，在本机客户端保存后重新加载。先调用 `list_accounts` 检查可见账户，再尝试以下请求。
+启动 ZMail 后，Codex 和支持 Streamable HTTP 的本机客户端可连接 `http://127.0.0.1:32782/mcp`。保留在托盘即可继续使用，退出 ZMail 会关闭内置服务。旧版 stdio 连接请[迁移到 HTTP](docs/guide.md#agent-接入)，以后升级可沿用地址和令牌。
+
+在「Agent → Agent 连接 → 连接 Agent」为每个客户端创建独立连接，优先选择只读。复制对应配置，在本机客户端保存后重新加载。先调用 `list_accounts` 检查可见账户，再尝试以下请求。
 
 > 找出上周所有邮箱里带 PDF 附件的项目邮件，按发件人分组并列出来源。保留原有的未读状态。
 
@@ -77,7 +79,7 @@ rustup component add rustfmt clippy
 | --- | --- |
 | [mail](mail) | Rust 邮件核心、SQLite、IMAP、SMTP、OAuth、同步和审计 |
 | [src-tauri](src-tauri) | Tauri 2 桌面窗口、托盘、IPC、通知和后台调度 |
-| [mcp](mcp) | 基于 rmcp 的本机 stdio 服务与多客户端测试 |
+| [mcp](mcp) | 本机 MCP HTTP 服务与多客户端测试 |
 | [src](src) | React、TypeScript、逐科设计系统的 shadcn/ui 组件和邮箱预设 |
 | [tests](tests) | 前端行为、组件来源、邮件渲染和接入配置测试 |
 

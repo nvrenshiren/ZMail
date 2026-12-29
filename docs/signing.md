@@ -38,7 +38,7 @@ if ((Get-FileHash -LiteralPath docs/zmail.pub).Hash -ne $pin) { throw 'Public ke
 .\scripts\verify-beta.ps1 -Directory "$HOME\Downloads" -Version '0.2.4-beta.1'
 ```
 
-脚本先验证 ZIP，限制包内文件清单，再在独立临时目录中核对两个程序的签名、产品名称、版本和 SHA-256。全部通过后解压到新目录，保留两个程序的原名，打开主程序。升级前退出托盘和 MCP，备份数据，随后更新 Agent 客户端中的 MCP 路径。失败时请停用该文件并[私下报告](../SECURITY.md)。
+脚本先验证 ZIP，限制包内文件清单，再在独立临时目录中核对两个程序的签名、产品名称、版本和 SHA-256。全部通过后解压到新目录，保留两个程序的原名，打开主程序。升级前退出托盘和 MCP，备份数据。旧版客户端连接请[迁移到 HTTP](guide.md#agent-接入)。失败时请停用该文件并[私下报告](../SECURITY.md)。
 
 ## 构建、审批和分发
 

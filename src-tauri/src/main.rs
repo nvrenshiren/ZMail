@@ -21,8 +21,35 @@ use zmail_core::{Account, Draft, Error, Prefs, Query, SendMode, Store};
 #[derive(Default)]
 struct Jobs {
     active: Mutex<HashSet<String>>,
+    mcp_url: Mutex<Option<String>>,
     reconnect: AtomicBool,
     close_to_tray: AtomicBool,
+}
+
+fn start_mcp(app: AppHandle, path: std::path::PathBuf) {
+    let Ok(server) = zmail_mcp::HttpServer::bind(zmail_mcp::DEFAULT_PORT) else {
+        // Never direct newly issued credentials to another process occupying the port.
+        return;
+    };
+    *app.state::<Jobs>()
+        .mcp_url
+        .lock()
+        .unwrap_or_else(|e| e.into_inner()) = Some(server.url());
+    tauri::async_runtime::spawn(async move {
+        let _ = server.serve(path).await;
+        *app.state::<Jobs>()
+            .mcp_url
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = None;
+    });
+}
+
+fn mcp_url(app: &AppHandle) -> Option<String> {
+    app.state::<Jobs>()
+        .mcp_url
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone()
 }
 fn store() -> zmail_core::Result<Store> {
     Store::open(&Store::location()?)
@@ -175,7 +202,11 @@ enum Request {
 fn handle(app: AppHandle, request: Request) -> zmail_core::Result<Value> {
     let mut db = store()?;
     match request {
-        Request::Settings => return Ok(serde_json::to_value(db.settings()?)?),
+        Request::Settings => {
+            let mut settings = serde_json::to_value(db.settings()?)?;
+            settings["mcpUrl"] = json!(mcp_url(&app));
+            return Ok(settings);
+        }
         Request::Diagnose { email } => return db.diagnose(&email),
         Request::Rebuild => db.rebuild()?,
         Request::KeepLocal { id } => db.keep_local(&id)?,
@@ -255,7 +286,14 @@ fn handle(app: AppHandle, request: Request) -> zmail_core::Result<Value> {
         }
         Request::Change { ids, action, value } => db.change(ids, &action, &value)?,
         Request::Submit { draft, mode } => return Ok(json!(db.submit(draft, mode)?)),
-        Request::Grant { name, draft } => return Ok(json!(db.grant(&name, draft)?)),
+        Request::Grant { name, draft } => {
+            if mcp_url(&app).is_none() {
+                return Err(Error::Invalid(
+                    "本机 MCP 服务未就绪，请检查端口占用后重启 ZMail",
+                ));
+            }
+            return Ok(json!(db.grant(&name, draft)?));
+        }
         Request::Revoke { id } => db.revoke(&id)?,
         Request::Help { provider } => {
             let vendors: Vec<Value> =
@@ -331,6 +369,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 tray = tray.icon(icon.clone())
             }
             tray.build(app)?;
+            start_mcp(app.handle().clone(), Store::location()?);
             start_workers(app.handle().clone());
             Ok(())
         })

@@ -205,8 +205,6 @@ pub struct Settings {
     pub accounts: Vec<Account>,
     pub agents: Vec<Agent>,
     pub audit: Vec<Event>,
-    pub executable: String,
-    pub home: Option<String>,
     pub changes: Vec<PendingChange>,
     pub conversations: Vec<Conversation>,
     pub prefs: Prefs,

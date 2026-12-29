@@ -15,11 +15,10 @@ pnpm --version  # 11.25.0
 pnpm install --frozen-lockfile
 ```
 
-开发时先退出托盘中的现有 ZMail，再将测试数据放到独立目录。使用示例邮箱，避免日常邮箱参与测试。
+开发时先退出托盘中的现有 ZMail，确认独立 MCP 服务未占用 `127.0.0.1:32782`，再将测试数据放到独立目录。使用示例邮箱，避免日常邮箱参与测试。
 
 ```powershell
 $env:ZMAIL_HOME = Join-Path $env:TEMP ('zmail-dev-' + [guid]::NewGuid())
-cargo build --locked -p zmail-mcp
 pnpm desktop
 ```
 
@@ -27,7 +26,7 @@ pnpm desktop
 
 ## 自编译和测试
 
-运行 `.\scripts\local-preview.ps1` 执行与 CI 相同的完整流程。脚本检查前端、四个 Rust 包和 Tauri 版本是否一致，按 Cargo 元数据定位输出目录，验证 PE 架构、签名状态和版本化文件哈希，最后用临时数据库启动两个 MCP 客户端测试成品。编译不会启动桌面程序，也不会登录真实邮箱。
+运行 `.\scripts\local-preview.ps1` 执行与 CI 相同的完整流程。脚本检查前端、四个 Rust 包和 Tauri 版本是否一致，按 Cargo 元数据定位输出目录，验证 PE 架构、签名状态和版本化文件哈希，最后用临时数据库通过 HTTP 测试 MCP 成品。编译不会启动桌面程序，也不会登录真实邮箱。
 
 需要定位问题时可以分步运行。
 
@@ -46,7 +45,7 @@ cargo build --workspace --exclude zmail-verify --locked --features custom-protoc
 ```
 
 - `pnpm build:prod` 包含 TypeScript 类型检查。Rust workspace 覆盖 `zmail-core`、`zmail`、`zmail-mcp` 和 `zmail-verify`，均使用仓库锁文件。
-- 上述分步命令到 Cargo 原始构建为止。版本化副本由完整脚本创建，脚本随后执行 `cargo test --locked -p zmail-mcp --test stdio versioned_windows_preview -- --exact --ignored`。
+- 上述分步命令到 Cargo 原始构建为止。完整脚本会创建版本化副本，再执行 `cargo test --locked -p zmail-mcp --test http versioned_windows_preview -- --exact --ignored`。手动接入步骤见[使用指南](docs/guide.md#agent-接入)。
 - 公网 TLS 检测和真实邮箱测试在默认测试与 CI 中均不运行。CI 只对实邮测试代码做静态检查。手动实邮测试需要独立授权，详见[验收记录](docs/verification.md)。
 - 已有同版本副本且哈希不同时，脚本会停止。请保留原文件与清单。日常开发可运行调试构建，准备新版本时统一更新工作区、锁文件、前端与 Tauri 版本。
 

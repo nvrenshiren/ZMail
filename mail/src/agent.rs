@@ -16,6 +16,16 @@ fn digest(token: &str) -> Vec<u8> {
     Sha256::digest(token.as_bytes()).to_vec()
 }
 impl Store {
+    /// Check HTTP credentials without creating, migrating or writing the mail database.
+    pub fn check_agent(path: &Path, token: &str) -> Result<()> {
+        let db = Self(Connection::open_with_flags(
+            path,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )?);
+        db.authenticated(token)?;
+        Ok(())
+    }
+
     pub fn grant(&self, name: &str, draft: bool) -> Result<String> {
         let name = name.trim();
         if name.is_empty() || name.len() > 120 {

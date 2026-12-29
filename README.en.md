@@ -38,14 +38,16 @@ Configure sync folders, intervals and attachment caching per account. Select Inb
 
 ## Connect an agent
 
-Create a separate read-only connection under **Agent → Agent 连接 → 连接 Agent**. Copy the generated configuration into Codex, Claude Desktop or another stdio client. Reload the client and try `list_accounts`, then `search_mail`.
+ZMail starts a local MCP server at `http://127.0.0.1:32782/mcp`. Keep the desktop app running in the tray for Codex and other Streamable HTTP clients. Quitting ZMail stops the built-in server. Migrate existing stdio connections to HTTP. You can keep the same URL and token across future upgrades.
 
-**Each connection can read synchronized data from every current and future account**, including drafts, trash and attachments. Agents can submit proposed drafts with an additional grant. The user approves sending in ZMail. Revoke unwanted connections and protect the one-time token.
+Create a separate read-only connection for each client under **Agent → Agent 连接 → 连接 Agent**. Copy the generated configuration into your client, reload it and try `list_accounts`, then `search_mail`. The [user guide](docs/guide.md#agent-接入) includes configuration examples and instructions for running the HTTP server separately.
+
+**Each connection can read synchronized data from every current and future account**, including drafts, trash and attachments. Agents can submit proposed drafts with an additional grant. The user approves sending in ZMail. Revoke unwanted connections and protect the token, which is available to copy only when you create the connection.
 
 Windows stores mail under `%LOCALAPPDATA%\com.whzhuke.zmail` by default. The system credential store holds mailbox credentials. SQLite message bodies and cached attachments have no additional encryption.
 
 ## Development
 
-Run `pnpm install --frozen-lockfile`, `cargo build --locked -p zmail-mcp` and `pnpm desktop` for development. The [contributor guide](CONTRIBUTING.md) covers isolated test data and individual checks. The Rust workspace contains the shared mail engine in [mail](mail), the desktop host in [src-tauri](src-tauri) and the stdio server in [mcp](mcp). The frontend lives in [src](src).
+Run `pnpm install --frozen-lockfile` and `pnpm desktop` for development. The [contributor guide](CONTRIBUTING.md) covers isolated test data and individual checks. The Rust workspace contains the shared mail engine in [mail](mail), the desktop host in [src-tauri](src-tauri) and the local MCP HTTP server in [mcp](mcp). The frontend lives in [src](src).
 
 ZMail is distributed under the [MIT license](LICENSE). See the [shadcn/ui license](src/shadcn/LICENSE.md) and [component provenance](src/shadcn/sources.json) for third-party files.

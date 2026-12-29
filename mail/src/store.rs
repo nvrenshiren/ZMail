@@ -211,29 +211,12 @@ impl Store {
                 })
             })?
             .collect::<std::result::Result<_, _>>()?;
-        let executable = std::env::current_exe()
-            .map(|p| {
-                let suffix = std::env::consts::EXE_SUFFIX;
-                let version = env!("CARGO_PKG_VERSION");
-                let file = if p.file_name().is_some_and(|f| {
-                    f.to_string_lossy()
-                        .ends_with(&format!("-v{version}{suffix}"))
-                }) {
-                    format!("zmail-mcp-v{version}{suffix}")
-                } else {
-                    format!("zmail-mcp{suffix}")
-                };
-                p.with_file_name(file).to_string_lossy().into_owned()
-            })
-            .unwrap_or_default();
         let storage=self.0.query_row("SELECT coalesce((SELECT sum(length(CAST(body AS BLOB))) FROM messages),0),coalesce((SELECT sum(length(data)) FROM attachments),0),(SELECT page_count FROM pragma_page_count)*(SELECT page_size FROM pragma_page_size)",[],|r|Ok([r.get(0)?,r.get(1)?,r.get(2)?]))?;
         Ok(Settings {
             agents,
             audit,
             accounts: self.accounts()?,
             prefs: self.prefs()?,
-            executable,
-            home: std::env::var("ZMAIL_HOME").ok(),
             changes: self.pending_changes()?,
             conversations: self.questions(None)?,
             storage,

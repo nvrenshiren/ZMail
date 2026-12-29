@@ -1,13 +1,14 @@
-export function mcpConfig(client: string, command: string, home: string | null, token: string) {
-  const env = { ZMAIL_TOKEN: token, ...(home ? { ZMAIL_HOME: home } : {}) }
+export function mcpConfig(client: string, url: string | null, token = "••••••••") {
+  // Only the desktop host knows whether it successfully bound the listener.
+  if (!url) return null
+  const authorization = `Bearer ${token}`
   if (client === "codex") {
     return [
       "[mcp_servers.zmail]",
-      `command = ${JSON.stringify(command)}`,
-      "",
-      "[mcp_servers.zmail.env]",
-      ...Object.entries(env).map(([key, value]) => `${key} = ${JSON.stringify(value)}`),
+      `url = ${JSON.stringify(url)}`,
+      `http_headers = { Authorization = ${JSON.stringify(authorization)} }`,
     ].join("\n")
   }
-  return JSON.stringify({ mcpServers: { zmail: { command, args: [], env } } }, null, 2)
+  const zmail = { type: "http", url, headers: { Authorization: authorization } }
+  return JSON.stringify({ mcpServers: { zmail } }, null, 2)
 }

@@ -4,13 +4,13 @@
 
 ## 升级前
 
-从 v0.2.0 至 v0.2.3 中任一版本升级无需迁移数据库或重新绑定。完全退出旧版再打开新版。如已配置 MCP，更新各客户端的可执行文件路径。
+从 v0.2.0 至 v0.2.3 中任一版本升级无需迁移数据库或重新绑定。完全退出旧版并停止旧 MCP 进程，再打开新版。原有 stdio 连接须[改用 HTTP](#agent-接入)，可保留有效令牌。以后只要地址不变，升级时无需修改客户端配置。
 
-**从 v0.1.0 升级前**，请完全退出托盘程序并停止旧 MCP 进程，备份下文所列的数据目录（含 SQLite 的附属文件）。新版首次启动会迁移数据库并建立搜索索引，不会补发旧版的本地操作。旧版本无法打开新版数据库。要回退，退出新版，保留新版目录，另用升级前备份。请把已有 Agent 的命令改为新版 MCP 路径。
+**从 v0.1.0 升级前**，请完全退出托盘程序并停止旧 MCP 进程，备份下文所列的数据目录（含 SQLite 的附属文件）。新版首次启动会迁移数据库并建立搜索索引，不会补发旧版的本地操作。旧版本无法打开新版数据库。要回退，退出新版，保留新版目录，另用升级前备份。已有 Agent 也须改用 HTTP。
 
 ## 第一次使用
 
-1. 将 `zmail-v0.2.4-beta.1.exe` 和 `zmail-mcp-v0.2.4-beta.1.exe` 放在同一目录，保留文件名。打开主程序，MCP 可执行文件由 Agent 客户端按需启动。
+1. 将 `zmail-v0.2.4-beta.3.exe` 和 `zmail-mcp-v0.2.4-beta.3.exe` 放在同一目录，保留文件名。示例版本号请换成实际版本。打开主程序即可使用内置 MCP 服务，无需再启动独立程序。
 2. 选择「先体验示例邮箱」可离线查看邮件、筛选附件并模拟发信。示例地址为 `demo@zmail.example`，发件记录只写入本机。也可直接添加真实账户。
 3. 在「设置 → 邮箱账户 → 添加邮箱」选择 QQ、网易 163、网易 126、腾讯企业邮、阿里邮箱、Gmail、Outlook 或 iCloud。绑定页提供各平台的教程入口。同一平台再次选择「添加邮箱」即可绑定另一个地址。自定义域名可选「其他邮箱」，手动填写 IMAP、SMTP、端口及 TLS 方式。验证连接会登录并检查收发服务，不发送测试邮件。
 4. 在「设置 → 自动同步」设置全局间隔、启动、网络恢复、托盘和失败重试策略。各邮箱可跟随默认值、单独设置或手动同步，并选择时间范围、文件夹与附件缓存方式。可在「同步状态」查看结果。
@@ -18,23 +18,53 @@
 
 ## Agent 接入
 
-在「Agent → Agent 连接 → 连接 Agent」为每个客户端单独创建连接，可复制通用 JSON、Claude Desktop 或 Codex 配置。令牌只能在创建窗口复制，之后请清空剪贴板并保护客户端配置文件。丢失时撤销旧连接并重新生成。更换可执行文件位置或版本后需同步修改客户端的命令路径。
+启动 ZMail 后，本机客户端可通过 Streamable HTTP 连接 `http://127.0.0.1:32782/mcp`。保留在托盘即可继续使用，从托盘退出后内置服务关闭。服务仅监听本机回环地址，每次请求都验证 Bearer 令牌。请使用原地址中的 `127.0.0.1`，服务会拒绝主机名不符或携带 `Origin` 的请求。请勿通过代理或端口转发对外开放。
+
+在「Agent → Agent 连接 → 连接 Agent」为每个客户端单独创建连接，复制通用 JSON 或 Codex 配置。令牌只能在创建窗口复制，之后请清空剪贴板并保护客户端配置文件。丢失时撤销旧连接并重新生成。
 
 **连接可读取所有已绑定和以后新增邮箱中已同步到本机的数据**，包括草稿、已删除邮件与附件。请仅授权可信的 Agent。默认只读，可以另选「读取与拟稿」。拟稿进入「待审批」，由桌面端用户决定是否发送。各调用会复查授权，可在「访问日志」查看记录。撤销会阻止后续调用并拒绝该连接仍待审批的拟稿，无法收回客户端已经读取的数据。
 
-MCP 使用本地标准输入输出。配置结构示意如下，请用软件生成的完整配置替换示例。
+### 客户端配置
+
+**从 stdio 迁移**　新版仅支持 HTTP。请先确认客户端支持 MCP HTTP，保留原连接的有效令牌，将该连接的 `command`、`args` 和 `env` 配置替换为地址和认证信息。令牌只放在客户端的受保护配置或环境中，勿写入 URL。保存后重新加载客户端，调用 `list_accounts` 检查连接。
+
+**Codex**　将下方示例中的 `<per-agent-token>` 替换为该连接的令牌。
+
+```toml
+[mcp_servers.zmail]
+url = "http://127.0.0.1:32782/mcp"
+http_headers = { Authorization = "Bearer <per-agent-token>" }
+```
+
+也可用 `bearer_token_env_var = "ZMAIL_AGENT_TOKEN"` 替换 `http_headers` 一行。请在启动 Codex 的进程环境中设置 `ZMAIL_AGENT_TOKEN`，值为令牌本身，省去 `Bearer ` 前缀。
+
+**通用 JSON**　适用于接受以下结构的 MCP 客户端。
 
 ```json
 {
   "mcpServers": {
     "zmail": {
-      "command": "D:/apps/ZMail/zmail-mcp-v0.2.4-beta.1.exe",
-      "args": [],
-      "env": { "ZMAIL_TOKEN": "<per-agent-token>" }
+      "type": "http",
+      "url": "http://127.0.0.1:32782/mcp",
+      "headers": { "Authorization": "Bearer <per-agent-token>" }
     }
   }
 }
 ```
+
+### 独立运行服务
+
+先在桌面端创建连接。退出 ZMail 后，可启动 `zmail-mcp-v0.2.4-beta.3.exe` 继续使用 MCP。无参数或仅传 `--http` 时使用默认端口 `32782`，可沿用原客户端配置。
+
+两个服务不能占用同一端口。若要同时运行，请为独立服务另选空闲端口，并将客户端地址改为程序打印的地址。下面的命令使用 `http://127.0.0.1:32783/mcp`。
+
+```powershell
+.\zmail-mcp-v0.2.4-beta.3.exe --http 32783
+```
+
+若「Agent 连接」显示服务未确认，请暂停客户端请求，检查默认端口占用，释放端口后重启 ZMail。此时仍可撤销已有授权。
+
+### 可用工具
 
 | 工具 | 用途 |
 | --- | --- |
@@ -53,7 +83,7 @@ MCP 使用本地标准输入输出。配置结构示意如下，请用软件生�
 
 ## 存储和授权
 
-- Windows 默认数据库为 `%LOCALAPPDATA%\com.whzhuke.zmail\mail.sqlite3`。可用 `ZMAIL_HOME` 指定绝对目录，创建连接时会将自定义目录写入 MCP 配置。GUI 和 MCP 需以同一系统用户运行。
+- Windows 默认数据库为 `%LOCALAPPDATA%\com.whzhuke.zmail\mail.sqlite3`。如使用自定义数据目录，请为桌面程序和独立 MCP 服务设置相同的 `ZMAIL_HOME` 绝对路径，并以同一系统用户运行。HTTP 客户端无需配置数据目录。
 - 邮箱授权码及 OAuth 刷新令牌使用系统凭据库。数据库只保存 Agent 令牌摘要。**SQLite 邮件正文、联系人、日志和已缓存附件没有额外加密**，请妥善限制本机文件访问。勿将数据库、客户端配置或凭据随项目分发。
 - 预览版未附带 OAuth 应用凭据。Google 和 Microsoft 浏览器授权在缺少配置时可在绑定页填写桌面客户端信息，保存到系统凭据库。也可分别为进程配置 `ZMAIL_GOOGLE_CLIENT_ID`、`ZMAIL_MICROSOFT_CLIENT_ID`。Google 客户端如需密钥还要配置 `ZMAIL_GOOGLE_CLIENT_SECRET`。ZMail 使用 PKCE 和随机本地端口回调 `http://127.0.0.1:<port>/`。配置时可参照 [Google 桌面授权](https://developers.google.com/identity/protocols/oauth2/native-app)、[Gmail XOAUTH2](https://developers.google.com/workspace/gmail/imap/xoauth2-protocol) 和 [Microsoft 邮件授权](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth)。Gmail 还提供应用专用密码入口，取决于账户可用的授权方式。
 - 需要在线取回 OAuth 邮箱的未缓存附件时，MCP 进程也要能访问同一凭据库或对应的客户端环境。接入配置不复制 OAuth 密钥。变量说明见 [.env.example](../.env.example)，程序不自动加载此文件。请通过受控的本机进程环境提供，勿使用前端公开变量。

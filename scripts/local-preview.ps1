@@ -55,5 +55,5 @@ $checks = foreach ($bin in $bins) {
 $manifest = Join-Path $release "zmail-v$version.sha256"
 if ((Test-Path -LiteralPath $manifest) -and (Compare-Object (Get-Content -LiteralPath $manifest) $checks)) { throw "Existing checksum manifest differs" }
 $checks | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
-Invoke-CheckedBuild cargo @("test","--locked","-p","zmail-mcp","--test","stdio","versioned_windows_preview","--","--exact","--ignored")
+Invoke-CheckedBuild cargo @("test","--locked","-p","zmail-mcp","--test","http","versioned_windows_preview","--","--exact","--ignored")
 $checks

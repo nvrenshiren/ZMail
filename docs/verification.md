@@ -93,8 +93,8 @@ v0.2.0 验证使用 Windows x64、隔离数据目录和示例邮箱。没有读�
 
 ```powershell
 cargo test -p zmail-core --locked --test services -- --ignored --nocapture
-# 本地预览构建完成后复测版本化 MCP 程序和调试程序
-cargo test -p zmail-mcp --locked --test stdio -- --include-ignored
+# 当前版本使用 HTTP 复测版本化 MCP 程序和调试程序
+cargo test -p zmail-mcp --locked --test http -- --include-ignored
 ```
 
 ## 对照已确认的 77 幅原型

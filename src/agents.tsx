@@ -72,6 +72,13 @@ function Access() {
     </div>
   )
 }
+const clients: [string, string][] = [
+  ["json", "通用 JSON（含 Claude Code）"],
+  ["codex", "Codex"],
+]
+const httpUnavailable =
+  "无法确认本机 MCP 服务，可能已启动独立服务或端口被占用。请检查后重启 ZMail。已有授权仍可撤销。"
+
 function Grant({ close }: { close: () => void }) {
   const { s, refresh } = useApp()
   const [name, edit] = useState(""),
@@ -80,7 +87,9 @@ function Grant({ close }: { close: () => void }) {
     [client, choose] = useState("json"),
     [token, show] = useState(""),
     [working, busy] = useState(false)
+  const preview = mcpConfig(client, s.mcpUrl)
   const grant = async () => {
+    if (!preview) return
     busy(true)
     try {
       show(await call<string>("grant", { name, draft }))
@@ -91,13 +100,7 @@ function Grant({ close }: { close: () => void }) {
       busy(false)
     }
   }
-  const clients: [string, string][] = [
-    ["json", "通用 JSON"],
-    ["codex", "Codex"],
-    ["claude", "Claude Desktop"],
-  ]
   if (token) {
-    const config = (secret: string) => mcpConfig(client, s.executable, s.home, secret)
     return (
       <Modal
         title="MCP 接入配置"
@@ -108,9 +111,12 @@ function Grant({ close }: { close: () => void }) {
           <>
             <Line onClick={close}>完成</Line>
             <Button
+              disabled={!preview}
               onClick={async () => {
+                const config = mcpConfig(client, s.mcpUrl, token)
+                if (!config) return
                 try {
-                  await navigator.clipboard.writeText(config(token))
+                  await navigator.clipboard.writeText(config)
                   toast.success("配置已复制，请妥善保管并及时清空剪贴板")
                 } catch {
                   report("无法写入剪贴板，请检查剪贴板权限")
@@ -124,7 +130,7 @@ function Grant({ close }: { close: () => void }) {
         }
       >
         <Segments value={client} items={clients} onChange={choose} />
-        <pre>{config("••••••••")}</pre>
+        {preview ? <pre>{preview}</pre> : <Notice warn>{httpUnavailable}</Notice>}
         <Notice warn>
           完整配置包含专属令牌，只能在本次窗口复制。请勿分享、提交至代码库或粘贴到聊天中。丢失后请撤销并重新创建。
         </Notice>
@@ -139,14 +145,15 @@ function Grant({ close }: { close: () => void }) {
       footer={
         <>
           <Line onClick={close}>取消</Line>
-          <Button disabled={!name.trim() || !ok || working} onClick={grant}>
+          <Button disabled={!name.trim() || !ok || working || !preview} onClick={grant}>
             生成接入配置
           </Button>
         </>
       }
     >
       <Field name="连接名称" value={name} set={edit} placeholder="如 项目助理" />
-      <Pick name="客户端" value={client} set={choose} items={clients} />
+      <Pick name="客户端" value={client} set={choose} items={clients} disabled={working} />
+      {!preview && <Notice warn>{httpUnavailable}</Notice>}
       <Notice>
         <b>全部邮箱 · 包含后续新增账户</b>
         <br />
@@ -467,12 +474,13 @@ export function AgentCenter() {
     )
   return (
     <>
-      <Head name="Agent 连接" sub="通过本机 MCP 服务，连接常用的智能助手。">
-        <Button onClick={() => open(true)}>
+      <Head name="Agent 连接" sub="本机 MCP 服务随 ZMail 启动，连接期间请保持 ZMail 运行。">
+        <Button disabled={!s.mcpUrl} onClick={() => open(true)}>
           <Plus />
           连接 Agent
         </Button>
       </Head>
+      {!s.mcpUrl && <Notice warn>{httpUnavailable}</Notice>}
       <Access />
       <h3>已授权的 Agent</h3>
       <Grid
@@ -490,7 +498,7 @@ export function AgentCenter() {
           </Link>,
         ])}
       />
-      <Row title={<small>本机连接　·　MCP / stdio</small>}>
+      <Row title={<small>Streamable HTTP　{s.mcpUrl ? <code>{s.mcpUrl}</code> : "未确认"}</small>}>
         <Ghost onClick={() => go("log")}>查看访问日志</Ghost>
       </Row>
       {grant && <Grant close={() => open(false)} />}

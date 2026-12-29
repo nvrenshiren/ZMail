@@ -88,7 +88,7 @@ const notes = [
   "[Code signing policy](https://github.com/" + repo + "/blob/" + sha + "/docs/signing.md) · [Privacy policy and removal](https://github.com/" + repo + "/blob/" + sha + "/PRIVACY.md)",
   "**仅供 Windows x64 测试。此版本没有 Windows Authenticode 发布者签名，Windows 可能显示未知发布者或安全提示。**",
   "桌面端、MCP 服务与便携 ZIP 均已使用 ZMail 的 Tauri 项目密钥签名并独立验签。本版不进入正式更新渠道。",
-  "下载 " + stem + ".zip、同名 .zip.sig 和 .sha256。核验后解压到新目录，保留两个程序的文件名，运行 zmail-" + tag + ".exe。升级前请退出托盘程序，备份数据，并更新 MCP 客户端路径。",
+  "下载 " + stem + ".zip、同名 .zip.sig 和 .sha256。核验后解压到新目录，保留两个程序的文件名，运行 zmail-" + tag + ".exe。升级前请退出托盘和独立 MCP 服务并备份数据。原 stdio 连接须按使用指南迁移到 Streamable HTTP，可沿用有效令牌。",
   "[签名政策、固定公钥及验签步骤](https://github.com/" + repo + "/blob/" + sha + "/docs/signing.md) · [使用指南](https://github.com/" + repo + "/blob/" + sha + "/docs/guide.md)",
   "Source " + sha + " · [GitHub Actions](https://github.com/" + repo + "/actions/runs/" + env.GITHUB_RUN_ID + ")",
   "### SHA-256\n\n" + pkg.get(stem + ".sha256").toString("utf8").trim().split(/\r?\n/).map(x => "    " + x).join("\n")
